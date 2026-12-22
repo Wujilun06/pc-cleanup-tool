@@ -136,9 +136,10 @@ def apply_theme(name: str) -> None:
 _APP_REF: list = []
 
 
-# 圆角：窗口 8px，控件（按钮/输入框）4px，徽章胶囊取半高
+# 圆角：窗口 8px，按钮 10px，普通控件/输入框 4px，徽章胶囊取半高
 R_WIN = 8
 R_CTL = 4
+R_BTN = 10
 
 # 字体：用户要求中文统一使用微软雅黑以保证 CJK 可读性（该加粗处仍加粗）
 FONT_CANDIDATES = ["Microsoft YaHei UI", "Microsoft YaHei", "SimSun"]
@@ -1072,13 +1073,18 @@ class FluentButton(Frame):
             m = self._f.measure(self._label)
             w = max(80, int(m * 1.45) + padx * 2)
 
+        # 高度下限：保证文字上下各留至少半个字高，避免高 DPI / 大字体时出框。
+        # 行高 = linespace；半个字高 = linespace/2；总高 >= 2 * linespace。
+        min_h = int(self._f.metrics("linespace") * 2.0)
+        self._height = max(height, min_h)
+
         # 1. 外层 Frame（透明容器）
-        super().__init__(master, bg=outer_bg, width=w, height=height)
+        super().__init__(master, bg=outer_bg, width=w, height=self._height)
         self.pack_propagate(False)
 
         # 2. Canvas 画圆角背景（铺满 Frame；不嵌入任何 widget，只画 polygon）
         self._cv = tk.Canvas(self, bd=0, highlightthickness=0, bg=outer_bg,
-                             width=w, height=height, cursor="hand2")
+                             width=w, height=self._height, cursor="hand2")
         self._cv.place(x=0, y=0, relwidth=1.0, relheight=1.0)
 
         # 3. Label 显示文字 —— 与 Canvas 是兄弟控件而非 Canvas 的 child，
@@ -1167,7 +1173,7 @@ class FluentButton(Frame):
         if cw <= 2 or ch <= 2:
             return
         self._cv.delete("__bg")
-        self._cv.create_polygon(round_rect_points(1, 1, cw - 1, ch - 1, R_CTL),
+        self._cv.create_polygon(round_rect_points(1, 1, cw - 1, ch - 1, R_BTN),
                                 fill=fill, outline=bd, width=1, tags="__bg")
         self._cv.tag_lower("__bg")
         # Label 颜色（系统原生，不会有 DPI 双重渲染 bug）
@@ -1586,9 +1592,9 @@ class ConfirmDialog(Toplevel):
         # 关键：先 pack 底栏并显式 side="bottom"，再让内容区用 expand 填满中间剩余空间
         # 否则在某些尺寸/主题下底栏会被裁掉
         bar = tk.Frame(self, bg=BG)
-        bar.pack(side="bottom", fill="x", padx=20, pady=(12, 18))
+        bar.pack(side="bottom", fill="x", padx=20, pady=(14, 20))
         FluentButton(bar, text="取消", kind="standard", height=44,
-                     command=self._cancel).pack(side="right", padx=(10, 0))
+                     command=self._cancel).pack(side="right", padx=(14, 0))
         FluentButton(bar, text="确认执行", kind="accent", height=44,
                      command=self._ok).pack(side="right")
 
@@ -1652,9 +1658,9 @@ class ErrorDialog(Toplevel):
 
         # 底栏：先 pack 并 side="bottom" 强制固定在底部（★ 此前曾重复 pack 一次，已删除）
         bar = tk.Frame(self, bg=BG)
-        bar.pack(side="bottom", fill="x", padx=20, pady=(12, 18))
+        bar.pack(side="bottom", fill="x", padx=20, pady=(14, 20))
         FluentButton(bar, text="关闭", kind="standard", height=44,
-                     command=self.destroy).pack(side="right", padx=(10, 0))
+                     command=self.destroy).pack(side="right", padx=(14, 0))
         FluentButton(bar, text="导出日志", kind="accent", height=44,
                      command=self._export).pack(side="right")
 
@@ -1806,17 +1812,17 @@ class App(Tk):
 
         # ★ 关键修复：底栏用 side="bottom" 强制固定在窗口底部，pack_propagate(False)
         #   + 显式高度 80px（按钮 38px 高度 + 上下 padding），不再被 expand 的日志区挤压到看不见
-        bar = tk.Frame(self, bg=BG, height=90)
+        bar = tk.Frame(self, bg=BG, height=100)
         bar.pack(side="bottom", fill="x", padx=20, pady=(0, 14))
         bar.pack_propagate(False)
         # 右侧按钮先 pack（按 right→left 视觉顺序）
         FluentButton(bar, text="退出", kind="standard", height=44,
                      command=self.quit_app).pack(side="right")
         FluentButton(bar, text="一键清理全部", kind="accent", height=44,
-                     command=self.run_all).pack(side="right", padx=(0, 10))
+                     command=self.run_all).pack(side="right", padx=(0, 14))
         # 左侧按钮：仅保留「设置」（「重新自动检测路径」已迁入设置弹窗，逻辑更内聚）
         FluentButton(bar, text="设置", kind="standard", height=44,
-                     command=self.open_settings).pack(side="left", padx=(0, 8))
+                     command=self.open_settings).pack(side="left", padx=(0, 12))
 
         # 顶栏：Win11 风格 —— 与窗口同底、大号半粗标题 + 胶囊状态徽章 + 1px 分隔线
         top = tk.Frame(self, bg=BG, height=86)
@@ -1848,10 +1854,15 @@ class App(Tk):
         self._help_samples: list[str] = []
         self._help_h = 0
         self._help_w = 0
+        self._cur_help = None
         # ★ 关键变更：不再在此处新建 Task 对象；任务在 _create_tasks() 创建一次后
         #   主题切换重建 UI 时复用同一份实例（保留进度/缓存大小等运行时状态）
         for idx, t in enumerate(sorted(self._tasks.values(), key=lambda x: x.order)):
             self._make_button(grid, t, idx)
+
+        # 仅在「离开整个磁贴区域」时恢复默认说明。这样磁贴之间移动（经过间隙）不会
+        # 触发恢复默认，避免文字在默认与磁贴说明间快速来回跳动。
+        grid.bind("<Leave>", lambda e: self._set_help(DEFAULT_HELP))
 
         # 悬停说明区（★ 高度在运行时按实际字体度量动态计算，彻底规避 DPI 差异）
         help_outer = tk.Frame(self, bg=BG)
@@ -1925,9 +1936,10 @@ class App(Tk):
         # 绑定只读当前值，避免 refresh_tasks 反复 bind 造成处理器叠加
         tile._hover_text = hover_text
         # add="+"：磁贴内部已用 Enter/Leave 做悬停高亮，此处只能追加不能覆盖
+        # 仅在「进入」磁贴时设置该磁贴的说明；「离开恢复默认」统一交给 grid 容器的
+        # Leave 处理（见下方），这样在卡片之间移动经过 6px 间隙时不会闪现默认说明。
         tile.bind("<Enter>", lambda e, w=tile: self._set_help(getattr(w, "_hover_text", "")),
                   add="+")
-        tile.bind("<Leave>", lambda e: self._set_help(DEFAULT_HELP), add="+")
         task._card = tile
         task._btn = tile
 
@@ -1992,14 +2004,21 @@ class App(Tk):
     # ---------------- 任务调度 ---------------- #
 
     def _set_help(self, text: str):
-        """写入功能说明（支持多行），并立即按当前实际宽度校准高度。"""
+        """写入功能说明（支持多行）。
+
+        ★ 悬停时只改文字、绝不重新测量卡片高度：
+        高度由 refresh_tasks / 窗口尺寸变化统一在 _fit_help_height 里算出并固定
+        （已取所有说明样本的最大行数作基准）。若此处每次都重新测量，卡片高度会随
+        说明文字长短变化 → 整个窗口布局抖动 → 反过来诱发磁贴与说明区的 Enter/Leave
+        事件风暴，表现就是「鼠标在卡片间移动时文字快速跳动」。固定高度后该反馈环消失。
+        """
+        if getattr(self, "_cur_help", None) == text:
+            return
+        self._cur_help = text
         self.help_text.configure(state="normal")
         self.help_text.delete("1.0", "end")
         self.help_text.insert("1.0", text)
         self.help_text.configure(state="disabled")
-        # 每次写入都重新测量：此时布局已稳定，宽度一定是最新的，
-        # 避免依赖 Configure 事件时序（Tk 分帧布局时首帧宽度可能是旧值）
-        self._fit_help_height()
 
     def _set_busy(self, busy: bool, tip="就绪"):
         self._busy = busy
@@ -2237,8 +2256,8 @@ class App(Tk):
         # 直接赋内部 _cmd 字段即可生效（_on_release 会调用它）
         dark_btn._cmd = lambda: select_theme("dark")
         light_btn._cmd = lambda: select_theme("light")
-        dark_btn.pack(side="left", padx=(8, 4))
-        light_btn.pack(side="left", padx=4)
+        dark_btn.pack(side="left", padx=(10, 6))
+        light_btn.pack(side="left", padx=6)
         select_theme(current_theme)  # 初始化高亮
 
         # 分隔线
@@ -2248,7 +2267,7 @@ class App(Tk):
         # 标题行：左侧标题，右侧「重新自动检测路径」按钮（移到这里的逻辑：
         #   这是它唯一能产生作用的地方 —— 重新扫描所有应用目录，调用方正是路径设置）
         title_row = tk.Frame(w, bg=BG)
-        title_row.pack(side="top", fill="x", padx=20, pady=(0, 8))
+        title_row.pack(side="top", fill="x", padx=20, pady=(0, 10))
         tk.Label(title_row, text="路径设置", font=(FONT, 10, "bold"),
                  bg=BG, fg=ACCENT_TEXT).pack(side="left")
         redo_btn = FluentButton(title_row, text="重新自动检测路径", kind="standard",
@@ -2286,9 +2305,9 @@ class App(Tk):
             v = tk.StringVar(value=reg_get(f"{app}_root", "") or detect_root(app))
             e = tk.Entry(path_frame, textvariable=v, font=(FONT, 9), width=58,
                          relief="solid", bd=1)
-            e.grid(row=i, column=1, sticky="ew", padx=8)
+            e.grid(row=i, column=1, sticky="ew", padx=12)
             FluentButton(path_frame, text="浏览", kind="standard", height=38,
-                         font_size=10, padx=16,
+                         font_size=10, padx=18,
                          command=lambda var=v: (
                              var.set(p) if (p := filedialog.askdirectory(parent=w)) else None)
                          ).grid(row=i, column=2)
@@ -2301,9 +2320,9 @@ class App(Tk):
                  ).grid(row=dis_row, column=0, sticky="w", pady=6)
         v = tk.StringVar(value=reg_get("dismpp_path", "") or find_dismpp_path())
         tk.Entry(path_frame, textvariable=v, font=(FONT, 9), width=58,
-                 relief="solid", bd=1).grid(row=dis_row, column=1, sticky="ew", padx=8)
+                 relief="solid", bd=1).grid(row=dis_row, column=1, sticky="ew", padx=12)
         FluentButton(path_frame, text="浏览", kind="standard", height=38,
-                     font_size=10, padx=16,
+                     font_size=10, padx=18,
                      command=lambda var=v: (var.set(p) if (p := filedialog.askopenfilename(
                          parent=w, title="选择 Dism++.exe",
                          filetypes=[("Dism++", "Dism++*.exe"),
@@ -2314,13 +2333,9 @@ class App(Tk):
         # 提示文字（带 wraplength 防截断）
         hint1 = ("未检测到微信？手动填写形如  D:\\21654\\Documents\\xwechat_files  的目录。"
                  "留空则每次按自动定位重试。")
-        hint2 = ("Dism++ 默认从图吧工具箱 202507 路径自动查找；找不到时手动指定 exe 路径。")
         tk.Label(path_frame, text=hint1, font=(FONT, 8), bg=BG, fg=SUBTEXT,
                  wraplength=580, justify="left", anchor="w"
                  ).grid(row=dis_row + 1, column=1, sticky="w", pady=(4, 0))
-        tk.Label(path_frame, text=hint2, font=(FONT, 8), bg=BG, fg=SUBTEXT,
-                 wraplength=580, justify="left", anchor="w"
-                 ).grid(row=dis_row + 2, column=1, sticky="w", pady=(2, 0))
 
         def save():
             for app, var in entries.items():
@@ -2337,11 +2352,11 @@ class App(Tk):
             w.destroy()
             self.refresh_tasks()
 
-        bar = tk.Frame(w, bg=BG, height=78)
-        bar.pack(side="bottom", fill="x", padx=20, pady=(0, 14))
+        bar = tk.Frame(w, bg=BG, height=90)
+        bar.pack(side="bottom", fill="x", padx=20, pady=(0, 18))
         bar.pack_propagate(False)
         FluentButton(bar, text="保存", kind="accent", height=44,
-                     command=save).pack(side="right", padx=(10, 0))
+                     command=save).pack(side="right", padx=(14, 0))
         FluentButton(bar, text="取消", kind="standard", height=44,
                      command=w.destroy).pack(side="right")
 
