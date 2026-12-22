@@ -1,0 +1,80 @@
+<Window x:Class="Cleaner.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="电脑清理工具"
+        Style="{StaticResource Surface}" Width="980" Height="780" MinWidth="570" MinHeight="420"
+        WindowStartupLocation="CenterScreen" Loaded="OnLoaded" Closing="OnClosing">
+  <Grid Background="{DynamicResource Page}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <DockPanel Margin="28,20,28,14">
+      <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+        <TextBlock x:Name="AdminGlyph" FontFamily="{StaticResource Symbols}" FontSize="17" VerticalAlignment="Center" Margin="0,0,8,0"/>
+        <TextBlock x:Name="Admin" FontSize="13" VerticalAlignment="Center"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal">
+        <TextBlock Text="电脑清理工具" FontSize="27" FontWeight="SemiBold"/>
+        <TextBlock x:Name="VersionText" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="14,6,0,0" FontSize="13"/>
+      </StackPanel>
+    </DockPanel>
+    <ProgressBar x:Name="Progress" Height="3" VerticalAlignment="Bottom" IsIndeterminate="True"/>
+    <ScrollViewer x:Name="Body" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
+      <Grid Margin="28,8,28,0" x:Name="ContentGrid">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition MinHeight="118"/>
+        </Grid.RowDefinitions>
+        <TextBlock Style="{StaticResource Heading}" Margin="0,0,0,10" Text="功能"/>
+        <UniformGrid x:Name="Tiles" Grid.Row="1" Columns="3" Margin="-5,-5" MouseLeave="LeaveTiles"/>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,20,0,10">
+          <TextBlock Style="{StaticResource Heading}" Text="功能说明"/>
+          <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="13,1,0,0" FontSize="13"
+                     Text="将鼠标悬停在卡片上查看详情"/>
+        </StackPanel>
+        <Border Grid.Row="3" Style="{StaticResource PanelCard}" Height="126">
+          <ScrollViewer x:Name="HelpScroll" VerticalScrollBarVisibility="Auto">
+            <TextBlock x:Name="Help" TextWrapping="Wrap" LineHeight="23" Text="正在读取清理任务…"/>
+          </ScrollViewer>
+        </Border>
+        <DockPanel Grid.Row="4" Margin="0,14,0,8">
+          <Button DockPanel.Dock="Right" x:Name="Clear" Click="ClearLog" Padding="10,4" Content="清空日志"
+                  Foreground="{DynamicResource Accent}" Background="Transparent" BorderThickness="0"/>
+          <TextBlock Style="{StaticResource Heading}" Text="运行日志"/>
+          <TextBlock x:Name="Status" FontSize="13" Margin="14,1,0,0" Foreground="{DynamicResource Muted}"
+                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="正在启动…"/>
+        </DockPanel>
+        <Border x:Name="LogCard" Grid.Row="5" Style="{StaticResource PanelCard}" Padding="10,8">
+          <ListBox x:Name="Log" SelectionMode="Extended" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                   ScrollViewer.VerticalScrollBarVisibility="Auto" Background="Transparent" BorderThickness="0"
+                   VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                   HorizontalContentAlignment="Stretch" FontSize="13" PreviewKeyDown="CopyLog">
+            <ListBox.ItemContainerStyle>
+              <Style TargetType="ListBoxItem">
+                <Setter Property="Padding" Value="5,2"/>
+                <Setter Property="MinHeight" Value="23"/>
+                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+              </Style>
+            </ListBox.ItemContainerStyle>
+          </ListBox>
+        </Border>
+      </Grid>
+    </ScrollViewer>
+    <DockPanel Grid.Row="2" Margin="28,17,28,20">
+      <Button x:Name="Settings" Click="OpenSettings" MinWidth="102" Height="36">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock FontFamily="{StaticResource Symbols}" Text="&#xE713;" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <TextBlock Text="设置"/>
+        </StackPanel>
+      </Button>
+      <Button DockPanel.Dock="Right" Click="Quit" MinWidth="94" Height="36" Content="退出"/>
+      <Button x:Name="RunAll" Click="RunAllClick" HorizontalAlignment="Right" MinWidth="146" Height="36" Margin="0,0,12,0"
+              Content="一键清理全部" Foreground="{DynamicResource OnAccent}" Background="{DynamicResource Accent}"
+              BorderBrush="{DynamicResource Accent}"/>
+    </DockPanel>
+  </Grid>
+</Window>

@@ -31,3 +31,5 @@ private_config.json
 build/
 dist/
 *.spec
+src/Wpf/bin/
+src/Wpf/obj/

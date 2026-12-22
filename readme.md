@@ -1,5 +1,31 @@
 # 电脑清理工具（PC Cleaner）
 
+## v0.4.0 · Windows 11 界面
+
+正式版为 **WPF / .NET 10 原生 Fluent + Python 清理核心**，支持 Windows x64。只需复制 `dist/电脑清理工具.exe`，目标机无需安装 Python 或 .NET。首次启动会解包并缓存内置依赖。Dism++ 仍由用户单独提供。旧版备份在本次发布目录的 `电脑清理工具.原版-0.3.0.exe`。
+
+启动时自动请求管理员权限。取消提权后显示警告，以普通权限继续，系统磁盘清理等功能可能受限。调试可用 `--no-elevate`。设置沿用 `HKCU\Software\PCCleaner` 的 `theme`、`wechat_root`、`qq_root`、`dingtalk_root` 和 `dismpp_path`。检测路径和切换主题后点击“保存”才写入。
+
+### 开发与构建
+
+Windows x64 上需要含 tkinter 的 Python 3.11、PyInstaller 6.22.3 和支持 .NET 10 的 SDK。首次发布从 NuGet 获取自包含运行时包。本地验证环境为 SDK 11.0.100、目标框架 net10.0-windows。
+
+```powershell
+.\venv\Scripts\python.exe -B tests\test_engine.py
+.\venv\Scripts\python.exe -B build.py
+& '.\dist\电脑清理工具.exe' --self-test
+```
+
+- `src/pc_cleaner.py` 保留原有 Task、TASK_REGISTRY、路径规则、系统命令、LogBus 和兼容 Tk 入口。`src/engine.py` 只经子进程标准流与界面交换逐行 UTF-8 JSON。单项先扫描后确认，确认令牌仅可使用一次。批量跳过不可用及交互任务，遇到未处理异常时停止。手动关闭 Dism++ 引导窗仅影响本次会话。
+- `src/Wpf/` 包含主窗口、设置、确认、错误导出及置顶引导。主题切换采用 PresentationFramework.Fluent 资源字典，应用自定义颜色使用动态资源。窄窗口改为两列，内容和说明可滚动。
+- `build_wpf.py` 先用 PyInstaller 生成后台目录，再用 .NET 自包含单文件发布，所有依赖随宿主解包。SDK 11 的 NETSDK1244 提示属于此兼容模式。引擎将当前解包目录加入保护集合。每次发布在独立目录自检，通过后校验旧文件备份并原子替换成品。后续备份使用时间戳，原版不会被覆盖。
+- 只读自检 `--self-test` 检查后台启动、任务加载、取消、设置窗口、深浅主题和宽窄布局，成功退出码为 0。运行 `tests/check_bundle.py` 时额外在新建的隔离 TEMP 下清理测试文件并校验解包文件和再次启动。常规测试不执行真实磁盘清理、不修改用户设置。
+- 如需构建兼容 Tk 版本，使用 `build.py --legacy-tk`，单独输出到 `dist/legacy/`。以下为原版历史维护记录，其中旧版构建流程、单一源码和 Tk 控件说明仅适用于旧入口。
+
+---
+
+## v0.3.0 · Tk 版历史说明
+
 Windows 桌面端单文件 GUI 清理工具：清理微信 / QQ / 钉钉缓存、系统临时文件，并引导用户用 Dism++ 做空间回收。
 
 > 仓库：`https://github.com/Wujilun06/pc-cleanup-tool`

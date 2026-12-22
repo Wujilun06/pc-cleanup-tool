@@ -1,15 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-电脑清理工具 (PC Cleaner) —— 单文件图形界面清理工具
-================================================================
-阶段一：框架 + 系统缓存清理 + 微信/QQ/钉钉缓存清理
-阶段二（待接入）：系统磁盘清理(cleanmgr 静默) / Dism++ 空间回收(UIA)
-
-设计约束：
-  1. 单一 .py 源文件 -> PyInstaller --onefile 打包为单个 .exe
-  2. 运行时不落盘任何文件：配置写入注册表 HKCU\\Software\\PCCleaner
-  3. 退出时清理 PyInstaller 自身解压残留 (_MEIxxxx)
-  4. 模块化：所有功能以 Task 子类实现，注册到 TASK_REGISTRY 即可被 UI 自动识别
+电脑清理工具的业务接口及兼容 Tk 入口。发布版由 WPF 通过 engine.py 调用。
 """
 
 from __future__ import annotations
@@ -28,18 +19,26 @@ import time
 import traceback
 import winreg
 from datetime import datetime
-from glob import glob
+from glob import glob, iglob
 
 import math
-import tkinter as tk
-from tkinter import ttk, messagebox, filedialog, font as tkfont
+try:
+    import tkinter as tk
+    from tkinter import ttk, messagebox, filedialog, font as tkfont
+    from tkinter import Canvas, Frame, Toplevel, Tk
+except ModuleNotFoundError:
+    # WPF 的后台只使用任务及引导文案，不捆绑旧版 Tcl/Tk 运行时。
+    if not getattr(sys, "frozen", False):
+        raise
+    Canvas = Frame = Toplevel = Tk = object
 
 # --------------------------------------------------------------------------- #
 # 0. 全局常量
 # --------------------------------------------------------------------------- #
 
 APP_NAME = "电脑清理工具"
-APP_VER = "0.3.0"
+APP_VER = "0.4.0"
+RUNTIME_DIRS: set[str] = set()  # 由宿主登记本次单文件解包目录
 REG_KEY = r"Software\PCCleaner"
 
 # --------------------------------------------------------------------------- #
@@ -299,7 +298,7 @@ def purge_directory(root: str, skip: set | None = None) -> dict:
     """
     st = {"files": 0, "dirs": 0, "bytes": 0, "failed": 0}
     lp = fs_path(root)
-    skip_lp = {os.path.abspath(s) for s in (skip or set())}
+    skip_lp = {os.path.abspath(s) for s in RUNTIME_DIRS.union(skip or ())}
 
     def skip_dir(d: str) -> bool:
         n = os.path.abspath(short(d)).lower()
@@ -546,7 +545,7 @@ def _dingtalk_roots() -> list[str]:
     return cands
 
 
-def resolve_cache_dirs(app: str) -> list[str]:
+def _iter_cache_dirs(app: str):
     """返回该软件实际存在的缓存目录列表。
 
     ★ 钉钉：在多个 AppData 候选根中，自动挑选「命中缓存标记最多」的那个，
@@ -565,18 +564,20 @@ def resolve_cache_dirs(app: str) -> list[str]:
     else:
         root = detect_root(app)
     if not root or not os.path.isdir(root):
-        return []
+        return
 
-    found, seen = [], set()
+    seen = set()
     for rule in CACHE_RULES[app]:
-        for m in glob(os.path.join(root, rule), recursive=True):
+        for m in iglob(os.path.join(root, rule), recursive=True):
             if os.path.isdir(m):
                 real = os.path.abspath(m)
                 if real.lower() not in seen:
                     seen.add(real.lower())
-                    found.append(real)
-    found.sort()
-    return found
+                    yield real
+
+
+def resolve_cache_dirs(app: str) -> list[str]:
+    return sorted(_iter_cache_dirs(app))
 
 
 # --------------------------------------------------------------------------- #
@@ -642,7 +643,7 @@ class TaskClearTemp(Task):
             raise FileNotFoundError(f"未找到临时目录: {temp}")
 
         # 排除本程序自身的解压目录（PyInstaller onefile）
-        skip = set()
+        skip = RUNTIME_DIRS.copy()
         meipass = getattr(sys, "_MEIPASS", "")
         if meipass:
             skip.add(meipass)
@@ -670,9 +671,9 @@ class IMCacheTask(Task):
     order = 20
 
     def available(self):
-        dirs = resolve_cache_dirs(self.app)
-        if not dirs:
-            return False, f"未检测到{APP_LABEL[self.app]}数据目录，请点击「路径设置」手动指定"
+        # 可用性只需要找到一个匹配目录。确认及执行时仍完整解析相同规则。
+        if next(_iter_cache_dirs(self.app), None) is None:
+            return False, f"请在设置中指定{APP_LABEL[self.app]}数据目录"
         return True, ""
 
     def describe(self):
@@ -946,12 +947,12 @@ class TaskDismPP(Task):
     interactive = True   # 需要用户手动点击，run_all 应排除
     desc = ("启动 Dism++ 进行「空间回收」（保留默认勾选 → 扫描 → 清理）\n"
             "本工具采用「自动启动 + 置顶引导窗」方案：\n"
-            "程序启动 Dism++，按置顶引导窗提示操作，完成后点击「已完成」\n"
+            "程序启动 Dism++，按置顶引导窗提示操作，关闭 Dism++ 后引导窗自动关闭\n"
             "⚠ 扫描与清理耗时可能较长，期间请勿取消或中止")
 
     def available(self):
         p = find_dismpp_path()
-        return (bool(p), "路径已就绪" if p else "未找到 Dism++，请在「路径设置」中指定")
+        return (bool(p), "路径已就绪" if p else "请在设置中指定 Dism++ 路径")
 
     def describe(self):
         p = find_dismpp_path()
@@ -974,7 +975,7 @@ class TaskDismPP(Task):
 # 7.5 Fluent 自绘组件（tkinter 原生控件无法做圆角，统一用 Canvas 绘制）
 # --------------------------------------------------------------------------- #
 
-class FluentCard(tk.Canvas):
+class FluentCard(Canvas):
     """圆角卡片容器：外层 Canvas 画圆角背景+描边，inner 为承载内容的普通 Frame。"""
 
     def __init__(self, master, radius=R_WIN, fill=None, border=None,
@@ -1025,7 +1026,7 @@ class FluentCard(tk.Canvas):
                            height=max(1, h - 2 * self._pady))
 
 
-class FluentButton(tk.Frame):
+class FluentButton(Frame):
     """圆角按钮：standard / accent / danger / subtle 四种样式，含悬停与按下态。
 
     ★ v0.2.x 重构：从 Canvas+create_text 改为 Frame + Canvas 背景层 + 独立 Label。
@@ -1173,7 +1174,7 @@ class FluentButton(tk.Frame):
         self._lbl.configure(bg=fill, fg=fg, font=self._f)
 
 
-class FluentTile(tk.Frame):
+class FluentTile(Frame):
     """功能磁贴：整块可点击的卡片，含图标、标题、可选副标题与悬停态。
 
     ★ v0.2.x 重构：与 FluentButton 一致，Canvas 仅作圆角背景层，文字（图标/标题/
@@ -1310,7 +1311,7 @@ class FluentTile(tk.Frame):
         self._lbl_sub.configure(bg=fill, fg=sfg)
 
 
-class Pill(tk.Frame):
+class Pill(Frame):
     """胶囊徽章（如管理员权限状态）。
 
     ★ v0.2.x 重构：Canvas 仅作圆角背景层，文字用原生 Label 渲染——
@@ -1427,7 +1428,7 @@ def fluent_scrollbar_style(style: ttk.Style):
 # 8. 界面组件
 # --------------------------------------------------------------------------- #
 
-class DismPPGuide(tk.Toplevel):
+class DismPPGuide(Toplevel):
     """Dism++ 4 步引导窗：置顶，贴在 Dism++ 窗口右侧。
 
     行为规范（v0.3.0）：
@@ -1565,7 +1566,7 @@ class DismPPGuide(tk.Toplevel):
         self.destroy()
 
 
-class ConfirmDialog(tk.Toplevel):
+class ConfirmDialog(Toplevel):
     """二次确认弹窗：显示将要执行的操作详情，用户确认后方可继续。"""
 
     def __init__(self, master, title: str, body: str):
@@ -1634,7 +1635,7 @@ class ConfirmDialog(tk.Toplevel):
         self.destroy()
 
 
-class ErrorDialog(tk.Toplevel):
+class ErrorDialog(Toplevel):
     """失败时弹出的报错窗口，内含本次完整日志，便于反馈与优化。"""
 
     def __init__(self, master, title: str, err_text: str, full_log: str):
@@ -1699,7 +1700,7 @@ class ErrorDialog(tk.Toplevel):
 # 9. 主窗口
 # --------------------------------------------------------------------------- #
 
-class App(tk.Tk):
+class App(Tk):
 
     def __init__(self):
         super().__init__()
