@@ -1,99 +1,101 @@
 <div align="center">
 
-<img src="./docs/logo.png" alt="电脑清理工具图标" width="96" />
+<img src="./docs/logo.png" alt="PC Cleaner logo" width="96" />
 
-# 电脑清理工具
+# PC Cleaner
 
-清理 Windows 临时文件和微信、QQ、钉钉缓存。先查看清理范围，再决定是否执行。
-
-<p>
-  <a href="https://github.com/Wujilun06/pc-cleanup-tool/releases/tag/v0.4.0"><img src="https://img.shields.io/badge/release-v0.4.0-e87924" alt="发布版本 v0.4.0" /></a>
-  <a href="#安装"><img src="https://img.shields.io/badge/Windows-x64-0078D4" alt="Windows x64" /></a>
-  <a href="#从源码构建"><img src="https://img.shields.io/badge/.NET-10-512BD4" alt=".NET 10" /></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="许可证 MIT" /></a>
-</p>
+Review and clear Windows temporary files and app caches for WeChat, QQ, and DingTalk.
 
 <p>
-  <a href="https://github.com/Wujilun06/pc-cleanup-tool/releases/download/v0.4.0/PC-Cleaner-v0.4.0-win-x64.exe"><strong>下载 Windows 版</strong></a> ·
-  <a href="#使用">快速上手</a> ·
-  <a href="#清理范围">清理范围</a> ·
-  <a href="#从源码构建">从源码构建</a> ·
-  <a href="#贡献指南">反馈问题</a>
+  <a href="https://github.com/Wujilun06/pc-cleanup-tool/releases/tag/v0.4.0"><img src="https://img.shields.io/badge/release-v0.4.0-e87924" alt="Release v0.4.0" /></a>
+  <a href="#install"><img src="https://img.shields.io/badge/Windows-x64-0078D4" alt="Windows x64" /></a>
+  <a href="#build-from-source"><img src="https://img.shields.io/badge/.NET-10-512BD4" alt=".NET 10" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT License" /></a>
 </p>
 
-<img src="./docs/preview.png" alt="电脑清理工具 v0.4.0 浅色界面，展示六项任务、微信缓存清理说明和运行日志" width="100%" />
+<p><strong>English</strong> · <a href="./README.zh-Hans.md">简体中文</a></p>
 
-<sub>v0.4.0 界面预览（示例数据） · <a href="./docs/preview-dark.png">查看深色主题</a></sub>
+<p>
+  <a href="https://github.com/Wujilun06/pc-cleanup-tool/releases/download/v0.4.0/PC-Cleaner-v0.4.0-win-x64.exe"><strong>Download for Windows</strong></a> ·
+  <a href="#usage">Getting started</a> ·
+  <a href="#cleanup-tasks">Cleanup tasks</a> ·
+  <a href="#build-from-source">Build from source</a> ·
+  <a href="#contributing">Report an issue</a>
+</p>
+
+<img src="./docs/preview.png" alt="PC Cleaner v0.4.0 in light mode showing six cleanup tasks, WeChat cache details and the activity log" width="100%" />
+
+<sub>v0.4.0 preview with sample data · <a href="./docs/preview-dark.png">View dark mode</a></sub>
 
 </div>
 
-## 目录
+## Table of Contents
 
-- [安装](#安装)
-- [使用](#使用)
-- [清理范围](#清理范围)
-- [设置与隐私](#设置与隐私)
-- [从源码构建](#从源码构建)
-- [致谢](#致谢)
-- [贡献指南](#贡献指南)
-- [许可证](#许可证)
+- [Install](#install)
+- [Usage](#usage)
+- [Cleanup tasks](#cleanup-tasks)
+- [Settings and privacy](#settings-and-privacy)
+- [Build from source](#build-from-source)
+- [Thanks](#thanks)
+- [Contributing](#contributing)
+- [License](#license)
 
-## 安装
+## Install
 
-在 **Windows x64** 上，从 [v0.4.0 发布页](https://github.com/Wujilun06/pc-cleanup-tool/releases/tag/v0.4.0) 下载单文件程序，双击即可启动。无需安装 Python 或 .NET。首次启动会解包并缓存运行组件。
+On **Windows x64**, download the executable from the [v0.4.0 release page](https://github.com/Wujilun06/pc-cleanup-tool/releases/tag/v0.4.0) and double-click it. The app unpacks and caches its runtime components on first launch. You do not need to install Python or .NET.
 
-也可以在目标文件夹打开 PowerShell，下载到当前目录。
+To download with PowerShell, open it in the folder where you want to save the executable and run the following commands.
 
 ```powershell
 $url = 'https://github.com/Wujilun06/pc-cleanup-tool/releases/download/v0.4.0/PC-Cleaner-v0.4.0-win-x64.exe'
 Invoke-WebRequest -Uri $url -OutFile '.\PC-Cleaner-v0.4.0-win-x64.exe'
 ```
 
-### 依赖
+### Dependencies
 
-仅「Dism++ 空间回收」需要自行准备 Dism++。其他任务可以独立使用。
+Only the Dism++ space recovery task requires a separate copy of Dism++. All other tasks work without it.
 
-## 使用
+## Usage
 
-**第一次使用建议只选一项。** 例如，想清理微信缓存时，先退出微信，再按以下步骤操作。
+**The app interface is in Simplified Chinese.** The steps below include the labels you’ll see on screen. Start with one task. To clear the WeChat cache, quit WeChat first.
 
-1. 将鼠标移到「清理微信缓存」上，在「功能说明」中查看目标目录。若卡片不可用，查看卡片下方的原因。
-2. 点击卡片，在确认窗口核对路径和待清理内容。路径不对时取消，打开「设置」，选择 `xwechat_files` 或 `WeChat Files` 目录，点击「保存」。
-3. 确认后查看「运行日志」。被占用的文件可能会跳过，关闭相关程序后再试。
+1. Hover over **清理微信缓存** (Clear WeChat cache). Check the target folders under **功能说明** (Task details). If the task is unavailable, the card explains why.
+2. Click the card and review the paths and sizes in the confirmation dialog. If a path is wrong, cancel, open **设置** (Settings), select your `xwechat_files` or `WeChat Files` folder and click **保存** (Save).
+3. Confirm the cleanup and check **运行日志** (Activity log). If the app skipped files that were in use, close the programs using them and try again.
 
 > [!WARNING]
-> 清理会直接删除文件，请先备份重要数据。「一键清理全部」只列出将执行的任务，可能包含系统磁盘清理。若需要保留旧版 Windows 以便回退，请单独检查「系统磁盘清理」中的「以前的 Windows 安装」，避免删除 `Windows.old`。
+> PC Cleaner deletes files directly. Back up important data first. **一键清理全部** (Clean all) lists tasks only and may include Windows Disk Cleanup. If you need to roll back to a previous version of Windows, run tasks individually and check for **以前的 Windows 安装** (Previous Windows installations) before proceeding. Deleting `Windows.old` removes that rollback option.
 
-### 命令行（CLI）
+### CLI
 
-在下载目录运行以下命令，可跳过启动时的管理员权限请求。普通权限下，部分系统清理功能可能受限。
+By default, PC Cleaner requests administrator privileges at startup. You can decline and continue with limited access to some system tasks. To skip the prompt, run this command from the download folder.
 
 ```powershell
 .\PC-Cleaner-v0.4.0-win-x64.exe --no-elevate
 ```
 
-默认启动会请求管理员权限。取消授权后仍可继续。使用 `--self-test` 可执行只读自检，成功时退出码为 0。
+Use `--self-test` to run a read-only check. Exit code 0 means the check passed.
 
-## 清理范围
+## Cleanup tasks
 
-| 任务 | 清理内容与限制 |
+| Task | What it does |
 | --- | --- |
-| 清理系统缓存 | 清理当前用户的 `%TEMP%`，保留临时目录本身，跳过被占用的文件和受保护的运行目录。 |
-| 清理微信缓存 | 匹配新旧版微信数据目录中的缓存和临时目录，如 `FileStorage\Cache`、`FileStorage\Temp`。 |
-| 清理 QQ 缓存 | 清理 `Tencent Files` 下的 `nt_temp`、日志和天气背景缓存等。 |
-| 清理钉钉缓存 | 处理插件缓存、升级包、应用资源和日志，保留聊天数据库与头像缓存。 |
-| 系统磁盘清理 | 调用 Windows 磁盘清理。确认前可查看选中项和排除项，Windows 更新清理可能耗时较长。 |
-| Dism++ 空间回收 | 启动外部程序，由你手动选择、扫描和清理。关闭引导窗不会退出 Dism++，本次会话不再显示引导。 |
+| Windows temporary files (清理系统缓存) | Clears the current user’s `%TEMP%` folder while keeping the folder itself. Skips files in use and protected runtime directories. |
+| WeChat (清理微信缓存) | Finds cache and temporary folders in current and older WeChat layouts, including `FileStorage\Cache` and `FileStorage\Temp`. |
+| QQ (清理 QQ 缓存) | Clears `nt_temp`, logs and weather background caches under `Tencent Files`. |
+| DingTalk (清理钉钉缓存) | Clears plugin caches, update packages, app resources and logs. Keeps chat databases and cached avatars. |
+| Windows Disk Cleanup (系统磁盘清理) | Shows selected and excluded categories before you confirm. Windows Update cleanup can take a while. |
+| Dism++ (Dism++ 空间回收) | Opens Dism++ so you can select items, scan and clean manually. Closing the guide leaves Dism++ running and hides the guide for the rest of the session. |
 
-批量清理跳过不可用的任务和需要手动操作的 Dism++。每项单独统计，遇到未处理的异常时停止后续任务。
+**Clean all** skips unavailable tasks and Dism++. It reports results for each task and stops if an unhandled error occurs.
 
-## 设置与隐私
+## Settings and privacy
 
-「重新自动检测路径」只回填结果。点击「保存」后，主题和路径才会写入当前用户的 `HKCU\Software\PCCleaner`，对应 `theme`、`wechat_root`、`qq_root`、`dingtalk_root` 和 `dismpp_path`。分享日志前请遮盖用户名、账号和本机路径。
+**重新自动检测路径** (Detect paths again) only fills in the fields. Click **保存** (Save) to store the theme and paths under `HKCU\Software\PCCleaner` for the current user. The registry values are `theme`, `wechat_root`, `qq_root`, `dingtalk_root` and `dismpp_path`. Remove usernames, account IDs and local paths before sharing logs.
 
-## 从源码构建
+## Build from source
 
-在 Windows x64 上准备含 tkinter 的 Python 3.11 和支持 .NET 10 的 SDK。以下命令在仓库根目录运行，首次构建需联网获取 Python 依赖和 NuGet 运行时包。
+Use Windows x64, Python 3.11 with tkinter and a .NET SDK that supports .NET 10. Run these commands from the repository root. The first build needs internet access to download Python dependencies and NuGet runtime packages.
 
 ```powershell
 py -3.11 -m venv venv
@@ -102,22 +104,22 @@ py -3.11 -m venv venv
 & '.\dist\电脑清理工具.exe' --self-test
 ```
 
-[构建脚本](./build_wpf.py) 运行引擎测试，用 PyInstaller 打包 Python 后台，再发布 .NET 10 自包含的 WPF 程序。打包验证会在隔离的临时目录中实际清理测试文件，并检查再次启动。验证通过后，脚本备份并替换已有成品。
+The [build script](./build_wpf.py) runs the engine tests, bundles the Python backend with PyInstaller and publishes a self-contained .NET 10 WPF app. The bundle test deletes test files in an isolated temporary directory and checks that the app launches again. Once verification passes, the script backs up and replaces the existing executable.
 
-- [WPF 界面](./src/Wpf/) 负责主题、任务卡片、确认窗口和日志。窄窗口会从三列切换为两列。
-- [后台引擎](./src/engine.py) 通过标准流交换逐行 UTF-8 JSON。确认令牌只能使用一次。[清理核心](./src/pc_cleaner.py) 定义任务、路径规则和系统命令。
-- 维护旧版 Tk 界面时，使用 `build.py --legacy-tk` 和 Nuitka，产物在 `dist/legacy/`。[历史维护手册](https://github.com/Wujilun06/pc-cleanup-tool/blob/59b06162146c5dda8337cba33c42fef87dd36bbc/readme.md) 保留了旧版打包、DPI 和控件排障记录。
+- The [WPF interface](./src/Wpf/) handles themes, task cards, confirmation dialogs and logs. The layout switches from three columns to two in narrow windows.
+- The [engine](./src/engine.py) exchanges newline-delimited UTF-8 JSON over standard streams. Each confirmation token works once. The [cleanup core](./src/pc_cleaner.py) defines tasks, path rules and system commands.
+- To build the legacy Tk interface, use `build.py --legacy-tk` with Nuitka. The output goes to `dist/legacy/`. The [archived maintenance guide in Chinese](https://github.com/Wujilun06/pc-cleanup-tool/blob/59b06162146c5dda8337cba33c42fef87dd36bbc/readme.md) covers legacy packaging, DPI and widget issues.
 
-## 致谢
+## Thanks
 
-感谢 Dism++ 提供空间回收工具，感谢 PyInstaller 和 Nuitka 分别为 WPF 后台和旧版 Tk 程序提供打包支持。
+Thanks to Dism++ for space recovery, PyInstaller for packaging the WPF app’s Python backend and Nuitka for packaging the legacy Tk app.
 
-## 贡献指南
+## Contributing
 
-欢迎在 [GitHub Issues](https://github.com/Wujilun06/pc-cleanup-tool/issues) 提问或报告问题。请附上 Windows 版本、工具版本、复现步骤和脱敏日志。仓库尚未说明是否接受 PR，如有代码改动建议，请先在 Issue 中讨论。
+Ask questions or report bugs in [GitHub Issues](https://github.com/Wujilun06/pc-cleanup-tool/issues). Include your Windows version, PC Cleaner version, steps to reproduce and redacted logs. The project has no published pull request policy. Please discuss proposed code changes in an issue first.
 
-## 许可证
+## License
 
-本项目采用 [MIT 许可证](./LICENSE)。你可以使用、修改、分发和商用本项目。复制或分发本软件的全部或实质性部分时，请保留版权声明和许可声明。
+PC Cleaner is available under the [MIT License](./LICENSE). You may use, modify and distribute the software, including commercially. Keep the copyright and permission notices in all copies or substantial portions of the software.
 
 Copyright (c) 2026 [Wujilun06](https://github.com/Wujilun06)
