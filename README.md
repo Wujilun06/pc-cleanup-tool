@@ -10,6 +10,7 @@
   <a href="https://github.com/Wujilun06/pc-cleanup-tool/releases/tag/v0.4.0"><img src="https://img.shields.io/badge/release-v0.4.0-e87924" alt="发布版本 v0.4.0" /></a>
   <a href="#安装"><img src="https://img.shields.io/badge/Windows-x64-0078D4" alt="Windows x64" /></a>
   <a href="#从源码构建"><img src="https://img.shields.io/badge/.NET-10-512BD4" alt=".NET 10" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="许可证 MIT" /></a>
 </p>
 
 <p>
@@ -117,4 +118,6 @@ py -3.11 -m venv venv
 
 ## 许可证
 
-当前版本未附许可证文件，也未声明开源许可。需要复制、修改或分发代码时，请先联系[仓库维护者](https://github.com/Wujilun06)确认授权范围。
+本项目采用 [MIT 许可证](./LICENSE)。你可以使用、修改、分发和商用本项目。复制或分发本软件的全部或实质性部分时，请保留版权声明和许可声明。
+
+Copyright (c) 2026 [Wujilun06](https://github.com/Wujilun06)
