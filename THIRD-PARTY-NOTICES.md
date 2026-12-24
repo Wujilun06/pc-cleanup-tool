@@ -9,13 +9,13 @@ their own terms. The original texts in [licenses](./licenses/) govern.
 
 ## .NET and WPF
 
-- Microsoft.NETCore.App.Runtime.win-x64 10.0.15 — .NET Foundation and Contributors.
+- Microsoft.NETCore.App.Runtime.win-x64 10.0.16 — .NET Foundation and Contributors.
   [MIT](./licenses/dotnet/LICENSE.txt) · [Third-party notices](./licenses/dotnet/THIRD-PARTY-NOTICES.txt).
-- Microsoft.WindowsDesktop.App.Runtime.win-x64 10.0.15 — .NET Foundation and Contributors.
+- Microsoft.WindowsDesktop.App.Runtime.win-x64 10.0.16 — .NET Foundation and Contributors.
   [MIT](./licenses/wpf/LICENSE.txt) · [WPF notices](./licenses/wpf/THIRD-PARTY-NOTICES.txt).
 
 The runtime licenses and .NET notices come from the corresponding NuGet runtime
-packs. [WPF notices](https://github.com/dotnet/wpf/blob/v10.0.15/THIRD-PARTY-NOTICES.TXT)
+packs. [WPF notices](https://github.com/dotnet/wpf/blob/v10.0.16/THIRD-PARTY-NOTICES.TXT)
 come from the matching upstream tag. Upstream notices may cover optional components.
 
 ## Python and native libraries
@@ -44,10 +44,19 @@ Team, under the Apache License 2.0 included in [COPYING](./licenses/pyinstaller/
 
 ## Microsoft components and external tools
 
-Microsoft runtime binaries, including VCRUNTIME140.dll from the Python
-installation and vcruntime140_cor3.dll from the desktop runtime, remain subject
-to their applicable terms. Review [Microsoft redistribution requirements](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files)
-before distribution. This notice does not grant redistribution rights.
+Read the [third-party component terms](./THIRD-PARTY-TERMS.md) before using
+or redistributing the bundled Microsoft runtimes. In WPF builds from 0.4.2,
+VCRUNTIME140.dll comes from the Visual Studio x64 release package
+Microsoft.VC.14.52.CRT.Redist.X64.base (package 14.52.37029), under
+`VC/Redist/MSVC/14.52.37025/x64/Microsoft.VC145.CRT/`.
+The file vcruntime140_cor3.dll comes separately from the Windows Desktop
+runtime pack. Microsoft retains its rights in its proprietary components.
+Check [the distribution list](https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution)
+and your applicable Visual Studio license before distribution. Neither this
+notice nor the project's MIT license grants Microsoft redistribution rights.
+
+使用和分发前请阅读[第三方组件使用条款](./THIRD-PARTY-TERMS.md)。微软专有运行库
+不属于项目 MIT 许可范围。独立分发者必须确认授权并向下游传递适用条款。
 
 Windows supplies the Universal CRT, Disk Cleanup and system fonts. Dism++ is
 provided separately by the user. Pillow is used by screenshot tests. Nuitka

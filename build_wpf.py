@@ -8,17 +8,48 @@ import shutil
 import subprocess
 import sys
 import time
+from urllib.request import urlopen
 from uuid import uuid4
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
 BUILD = ROOT / "build" / "fluent"
 DIST = ROOT / "dist"
 NAME = "电脑清理工具.exe"
 
+# Visual Studio Stable catalog, Microsoft.VC.14.52.CRT.Redist.X64.base.
+VC_PACKAGE_SHA = "40d09d7e3ee369b84c7fb47cb76e773c54f2614e24d72fbcbf38a3821f67f86b"
+VC_DLL_SHA = "eb1ee979bf02324712346e5bdbfc59c785388bc50d18cc2688aae4b0734915a0"
+VC_PATH = "VC/Redist/MSVC/14.52.37025/x64/Microsoft.VC145.CRT/vcruntime140.dll"
+VC_URL = ("https://download.visualstudio.microsoft.com/download/pr/"
+          f"aad09a18-fd5d-45d3-91e5-9fc87e932d9f/{VC_PACKAGE_SHA}/"
+          "Microsoft.VC.14.52.CRT.Redist.X64.base.vsix")
+
 
 def digest(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def microsoft_runtime():
+    """Use a reviewed x64 release binary, never a DLL discovered on PATH."""
+    installed = Path(os.environ["ProgramFiles"]) / "Microsoft Visual Studio/18/Community" / VC_PATH
+    if installed.is_file() and digest(installed) == VC_DLL_SHA:
+        return installed.read_bytes()
+    package = BUILD / VC_URL.rsplit("/", 1)[1]
+    if not package.exists():
+        with urlopen(VC_URL, timeout=90) as response:
+            data = response.read()
+        if hashlib.sha256(data).hexdigest() != VC_PACKAGE_SHA:
+            raise RuntimeError("VC Redist download failed integrity check")
+        package.write_bytes(data)
+    if digest(package) != VC_PACKAGE_SHA:
+        raise RuntimeError(f"Invalid Visual Studio Redist package: {package}")
+    with ZipFile(package) as archive:
+        dll = archive.read("Contents/" + VC_PATH)
+    if hashlib.sha256(dll).hexdigest() != VC_DLL_SHA:
+        raise RuntimeError("VC Redist x64 DLL failed integrity check")
+    return dll
 
 
 def run(*args):
@@ -58,6 +89,7 @@ def main():
         if not any(p.is_file() and digest(p) == digest(dll)
                    for p in (python / dll.name, python / "DLLs" / dll.name)):
             raise RuntimeError(f"Unexpected Python DLL source: {dll.name}")
+    (worker / "VCRUNTIME140.dll").write_bytes(microsoft_runtime())
     stage = BUILD / ("publish-" + uuid4().hex)
     project = "src/Wpf/Cleaner.csproj"
     run(dotnet, "restore", project, "--source", "https://api.nuget.org/v3/index.json",

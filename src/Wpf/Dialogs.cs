@@ -9,17 +9,17 @@ namespace Cleaner;
 
 internal static class Dialogs
 {
-    internal static (StackPanel Actions, StackPanel Body) Layout(Window window, Window owner, string title, int width, int height)
+    internal static (StackPanel Actions, StackPanel Body) Layout(Window window, Window? owner, string title, int width, int height)
     {
-        if (owner.IsLoaded) window.Owner = owner;
+        if (owner?.IsLoaded == true) window.Owner = owner;
         window.Title = title;
-        window.Style = (Style)owner.FindResource("Surface");
+        window.Style = (Style)Application.Current.FindResource("Surface");
         window.Width = Math.Min(width, SystemParameters.WorkArea.Width - 20);
         window.Height = Math.Min(height, SystemParameters.WorkArea.Height - 20);
         window.MinWidth = 440;
         window.MinHeight = 290;
-        window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        window.ShowInTaskbar = false;
+        window.WindowStartupLocation = owner == null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner;
+        window.ShowInTaskbar = owner == null;
         window.SourceInitialized += (_, _) => App.ThemeTitle(window);
         var root = new DockPanel { Margin = new Thickness(24, 18, 24, 20) };
         window.Content = root;

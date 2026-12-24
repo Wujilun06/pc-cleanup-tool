@@ -18,6 +18,18 @@ public partial class App : Application
     {
         base.OnStartup(e);
         Verify = e.Args.Contains("--self-test");
+        // The terms window can be the first and only window before elevation.
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        string? theme = null;
+        try { theme = Registry.GetValue(@"HKEY_CURRENT_USER\Software\PCCleaner", "theme", "dark") as string; }
+        catch (Exception error) when (error is System.Security.SecurityException or UnauthorizedAccessException
+                                      or System.IO.IOException) { Debug.WriteLine(error); }
+        Apply(theme != "light");
+        if (!Verify && !Legal.ConfirmTerms())
+        {
+            Shutdown();
+            return;
+        }
         var admin = new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator);
         if (!Verify && !admin && !e.Args.Contains("--no-elevate") && !e.Args.Contains("--elevated"))
         {
@@ -35,12 +47,6 @@ public partial class App : Application
             }
         }
 
-        // Settings may be unreadable on a restricted Windows account.
-        string? theme = null;
-        try { theme = Registry.GetValue(@"HKEY_CURRENT_USER\Software\PCCleaner", "theme", "dark") as string; }
-        catch (Exception error) when (error is System.Security.SecurityException or UnauthorizedAccessException
-                                      or System.IO.IOException) { Debug.WriteLine(error); }
-        Apply(theme != "light");
         var window = new MainWindow();
         MainWindow = window;
         if (Verify)
@@ -48,7 +54,11 @@ public partial class App : Application
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             _ = window.CheckAsync();
         }
-        else window.Show();
+        else
+        {
+            ShutdownMode = ShutdownMode.OnMainWindowClose;
+            window.Show();
+        }
     }
 
     internal static void Apply(bool dark)

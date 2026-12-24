@@ -37,7 +37,7 @@ except ModuleNotFoundError:
 # --------------------------------------------------------------------------- #
 
 APP_NAME = "电脑清理工具"
-APP_VER = "0.4.1"
+APP_VER = "0.4.2"
 RUNTIME_DIRS: set[str] = set()  # 由宿主登记本次单文件解包目录
 REG_KEY = r"Software\PCCleaner"
 

@@ -13,12 +13,13 @@
     <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <DebugType>embedded</DebugType>
-    <Version>0.4.1</Version>
+    <Version>0.4.2</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Cleaner.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="../../LICENSE" LogicalName="Legal/LICENSE" />
+    <EmbeddedResource Include="../../THIRD-PARTY-TERMS.md" LogicalName="Legal/THIRD-PARTY-TERMS.md" />
     <EmbeddedResource Include="../../THIRD-PARTY-NOTICES.md" LogicalName="Legal/THIRD-PARTY-NOTICES.md" />
     <EmbeddedResource Include="../../licenses/**/*.txt" LogicalName="Legal/licenses/%(RecursiveDir)%(Filename)%(Extension)" WithCulture="false" />
     <Content Include="../../build/fluent/python/engine/**/*" Link="engine/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

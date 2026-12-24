@@ -97,6 +97,8 @@ Use `--self-test` to run a read-only check. Exit code 0 means the check passed.
 
 Use Windows x64, Python 3.11 with tkinter and a .NET SDK that supports .NET 10. Run these commands from the repository root. The first build needs internet access to download Python dependencies and NuGet runtime packages. Before distributing a build, compare the bundled versions with the [notices](./THIRD-PARTY-NOTICES.md) and verify Microsoft runtime redistribution rights.
 
+For 0.4.2 builds, the script uses the reviewed x64 VC++ runtime from Visual Studio Community 2026 or downloads the matching release package directly from Microsoft. It verifies both package and DLL hashes for downloads. Review the [distribution requirements](https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution) before sharing a binary.
+
 ```powershell
 py -3.11 -m venv venv
 .\venv\Scripts\python.exe -m pip install PyInstaller==6.22.3
@@ -119,6 +121,8 @@ Thanks to Dism++ for space recovery, PyInstaller for packaging the WPF app’s P
 Ask questions or report bugs in [GitHub Issues](https://github.com/Wujilun06/pc-cleanup-tool/issues). Include your Windows version, PC Cleaner version, steps to reproduce and redacted logs. The project has no published pull request policy. Please discuss proposed code changes in an issue first.
 
 ## License
+
+**WPF 0.4.2 and later** displays the [third-party component terms](./THIRD-PARTY-TERMS.md) before requesting elevation or starting the cleanup engine. Choose **同意并继续** to accept or **不同意并退出** to exit. A digest of the accepted terms is stored locally for the current Windows user. Acceptance does not approve any cleanup. Distributors must check their own redistribution rights and pass on the applicable protections.
 
 [Download the optional license bundle](https://github.com/Wujilun06/pc-cleanup-tool/releases/download/v0.4.1/PC-Cleaner-licenses.zip)
 
