@@ -95,7 +95,7 @@ Use `--self-test` to run a read-only check. Exit code 0 means the check passed.
 
 ## Build from source
 
-Use Windows x64, Python 3.11 with tkinter and a .NET SDK that supports .NET 10. Run these commands from the repository root. The first build needs internet access to download Python dependencies and NuGet runtime packages.
+Use Windows x64, Python 3.11 with tkinter and a .NET SDK that supports .NET 10. Run these commands from the repository root. The first build needs internet access to download Python dependencies and NuGet runtime packages. Before distributing a build, compare the bundled versions with the [notices](./THIRD-PARTY-NOTICES.md) and verify Microsoft runtime redistribution rights.
 
 ```powershell
 py -3.11 -m venv venv
@@ -119,6 +119,8 @@ Thanks to Dism++ for space recovery, PyInstaller for packaging the WPF app’s P
 Ask questions or report bugs in [GitHub Issues](https://github.com/Wujilun06/pc-cleanup-tool/issues). Include your Windows version, PC Cleaner version, steps to reproduce and redacted logs. The project has no published pull request policy. Please discuss proposed code changes in an issue first.
 
 ## License
+
+Third-party components retain their own licenses. See [Third-party notices](./THIRD-PARTY-NOTICES.md) and the [original texts](./licenses/). In WPF builds starting with 0.4.1, open **设置 → 关于与许可** (Settings → About and licenses) to read them offline or select **导出全部** to save a text file.
 
 PC Cleaner is available under the [MIT License](./LICENSE). You may use, modify and distribute the software, including commercially. Keep the copyright and permission notices in all copies or substantial portions of the software.
 

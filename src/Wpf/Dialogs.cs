@@ -191,6 +191,9 @@ internal sealed class SettingsWindow : Window
         save.Click += (_, _) => DialogResult = true;
         var cancel = Dialogs.Action("取消");
         cancel.IsCancel = true;
+        var about = Dialogs.Action("关于与许可");
+        about.Click += (_, _) => Legal.Show(this);
+        actions.Children.Add(about);
         actions.Children.Add(save);
         actions.Children.Add(cancel);
         redo.Click += async (_, _) =>

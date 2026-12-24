@@ -262,6 +262,7 @@ public partial class MainWindow : Window
             result = 3;
             var paths = (await engine.Send(new { op = "paths" })).Deserialize<Dictionary<string,string>>()!;
             var settings = new SettingsWindow(this, paths, () => Task.FromResult(paths));
+            Legal.Verify(settings);
             if (settings.Paths.Count != 4) return;
             settings.Close();
             foreach (bool dark in new[] { false, true })

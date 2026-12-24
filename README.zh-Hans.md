@@ -95,7 +95,7 @@ Invoke-WebRequest -Uri $url -OutFile '.\PC-Cleaner-v0.4.0-win-x64.exe'
 
 ## 从源码构建
 
-在 Windows x64 上准备含 tkinter 的 Python 3.11 和支持 .NET 10 的 SDK。以下命令在仓库根目录运行，首次构建需联网获取 Python 依赖和 NuGet 运行时包。
+在 Windows x64 上准备含 tkinter 的 Python 3.11 和支持 .NET 10 的 SDK。以下命令在仓库根目录运行，首次构建需联网获取 Python 依赖和 NuGet 运行时包。分发前请对照[第三方组件声明](./THIRD-PARTY-NOTICES.md)核对实际版本，并确认微软运行库再分发授权。
 
 ```powershell
 py -3.11 -m venv venv
@@ -119,6 +119,8 @@ py -3.11 -m venv venv
 欢迎在 [GitHub Issues](https://github.com/Wujilun06/pc-cleanup-tool/issues) 提问或报告问题。请附上 Windows 版本、工具版本、复现步骤和脱敏日志。仓库尚未说明是否接受 PR，如有代码改动建议，请先在 Issue 中讨论。
 
 ## 许可证
+
+第三方组件各自适用原许可证，详见[第三方组件声明](./THIRD-PARTY-NOTICES.md)和[许可原文](./licenses/)。从 WPF 版 0.4.1 起，打开「设置 → 关于与许可」即可离线查阅，点击「导出全部」可保存为文本文件。
 
 本项目采用 [MIT 许可证](./LICENSE)。你可以使用、修改、分发和商用本项目。复制或分发本软件的全部或实质性部分时，请保留版权声明和许可声明。
 
