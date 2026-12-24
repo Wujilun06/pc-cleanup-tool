@@ -7,7 +7,7 @@
 清理 Windows 临时文件和微信、QQ、钉钉缓存。先查看清理范围，再决定是否执行。
 
 <p>
-  <a href="https://github.com/Wujilun06/pc-cleanup-tool/releases/tag/v0.4.0"><img src="https://img.shields.io/badge/release-v0.4.0-e87924" alt="发布版本 v0.4.0" /></a>
+  <a href="https://github.com/Wujilun06/pc-cleanup-tool/releases/tag/v0.4.1"><img src="https://img.shields.io/badge/release-v0.4.1-e87924" alt="发布版本 v0.4.1" /></a>
   <a href="#安装"><img src="https://img.shields.io/badge/Windows-x64-0078D4" alt="Windows x64" /></a>
   <a href="#从源码构建"><img src="https://img.shields.io/badge/.NET-10-512BD4" alt=".NET 10" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="许可证 MIT" /></a>
@@ -16,16 +16,16 @@
 <p><a href="./README.md">English</a> · <strong>简体中文</strong></p>
 
 <p>
-  <a href="https://github.com/Wujilun06/pc-cleanup-tool/releases/download/v0.4.0/PC-Cleaner-v0.4.0-win-x64.exe"><strong>下载 Windows 版</strong></a> ·
+  <a href="https://github.com/Wujilun06/pc-cleanup-tool/releases/download/v0.4.1/PC-Cleaner-v0.4.1-win-x64.exe"><strong>下载 Windows 版</strong></a> ·
   <a href="#使用">快速上手</a> ·
   <a href="#清理范围">清理范围</a> ·
   <a href="#从源码构建">从源码构建</a> ·
   <a href="#贡献指南">反馈问题</a>
 </p>
 
-<img src="./docs/preview.png" alt="电脑清理工具 v0.4.0 浅色界面，展示六项任务、微信缓存清理说明和运行日志" width="100%" />
+<img src="./docs/preview.png" alt="电脑清理工具浅色界面，展示六项任务、微信缓存清理说明和运行日志" width="100%" />
 
-<sub>v0.4.0 界面预览（示例数据） · <a href="./docs/preview-dark.png">查看深色主题</a></sub>
+<sub>界面预览（示例数据） · <a href="./docs/preview-dark.png">查看深色主题</a></sub>
 
 </div>
 
@@ -42,13 +42,13 @@
 
 ## 安装
 
-在 **Windows x64** 上，从 [v0.4.0 发布页](https://github.com/Wujilun06/pc-cleanup-tool/releases/tag/v0.4.0) 下载单文件程序，双击即可启动。无需安装 Python 或 .NET。首次启动会解包并缓存运行组件。
+在 **Windows x64** 上，从 [v0.4.1 发布页](https://github.com/Wujilun06/pc-cleanup-tool/releases/tag/v0.4.1) 下载单文件程序，双击即可启动。无需安装 Python 或 .NET。首次启动会解包并缓存运行组件。
 
 也可以在目标文件夹打开 PowerShell，下载到当前目录。
 
 ```powershell
-$url = 'https://github.com/Wujilun06/pc-cleanup-tool/releases/download/v0.4.0/PC-Cleaner-v0.4.0-win-x64.exe'
-Invoke-WebRequest -Uri $url -OutFile '.\PC-Cleaner-v0.4.0-win-x64.exe'
+$url = 'https://github.com/Wujilun06/pc-cleanup-tool/releases/download/v0.4.1/PC-Cleaner-v0.4.1-win-x64.exe'
+Invoke-WebRequest -Uri $url -OutFile '.\PC-Cleaner-v0.4.1-win-x64.exe'
 ```
 
 ### 依赖
@@ -71,7 +71,7 @@ Invoke-WebRequest -Uri $url -OutFile '.\PC-Cleaner-v0.4.0-win-x64.exe'
 在下载目录运行以下命令，可跳过启动时的管理员权限请求。普通权限下，部分系统清理功能可能受限。
 
 ```powershell
-.\PC-Cleaner-v0.4.0-win-x64.exe --no-elevate
+.\PC-Cleaner-v0.4.1-win-x64.exe --no-elevate
 ```
 
 默认启动会请求管理员权限。取消授权后仍可继续。使用 `--self-test` 可执行只读自检，成功时退出码为 0。
@@ -119,6 +119,8 @@ py -3.11 -m venv venv
 欢迎在 [GitHub Issues](https://github.com/Wujilun06/pc-cleanup-tool/issues) 提问或报告问题。请附上 Windows 版本、工具版本、复现步骤和脱敏日志。仓库尚未说明是否接受 PR，如有代码改动建议，请先在 Issue 中讨论。
 
 ## 许可证
+
+[下载许可原文压缩包（可选）](https://github.com/Wujilun06/pc-cleanup-tool/releases/download/v0.4.1/PC-Cleaner-licenses.zip)
 
 第三方组件各自适用原许可证，详见[第三方组件声明](./THIRD-PARTY-NOTICES.md)和[许可原文](./licenses/)。从 WPF 版 0.4.1 起，打开「设置 → 关于与许可」即可离线查阅，点击「导出全部」可保存为文本文件。
 
