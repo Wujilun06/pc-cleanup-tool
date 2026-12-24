@@ -7,7 +7,7 @@
 Review and clear Windows temporary files and app caches for WeChat, QQ, and DingTalk.
 
 <p>
-  <a href="https://github.com/Wujilun06/pc-cleanup-tool/releases/tag/v0.4.1"><img src="https://img.shields.io/badge/release-v0.4.1-e87924" alt="Release v0.4.1" /></a>
+  <a href="https://github.com/Wujilun06/pc-cleanup-tool/releases/tag/v0.4.2"><img src="https://img.shields.io/badge/release-v0.4.2-e87924" alt="Release v0.4.2" /></a>
   <a href="#install"><img src="https://img.shields.io/badge/Windows-x64-0078D4" alt="Windows x64" /></a>
   <a href="#build-from-source"><img src="https://img.shields.io/badge/.NET-10-512BD4" alt=".NET 10" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT License" /></a>
@@ -16,7 +16,7 @@ Review and clear Windows temporary files and app caches for WeChat, QQ, and Ding
 <p><strong>English</strong> · <a href="./README.zh-Hans.md">简体中文</a></p>
 
 <p>
-  <a href="https://github.com/Wujilun06/pc-cleanup-tool/releases/download/v0.4.1/PC-Cleaner-v0.4.1-win-x64.exe"><strong>Download for Windows</strong></a> ·
+  <a href="https://github.com/Wujilun06/pc-cleanup-tool/releases/download/v0.4.2/PC-Cleaner-v0.4.2-win-x64.exe"><strong>Download for Windows</strong></a> ·
   <a href="#usage">Getting started</a> ·
   <a href="#cleanup-tasks">Cleanup tasks</a> ·
   <a href="#build-from-source">Build from source</a> ·
@@ -42,13 +42,13 @@ Review and clear Windows temporary files and app caches for WeChat, QQ, and Ding
 
 ## Install
 
-On **Windows x64**, download the executable from the [v0.4.1 release page](https://github.com/Wujilun06/pc-cleanup-tool/releases/tag/v0.4.1) and double-click it. The app unpacks and caches its runtime components on first launch. You do not need to install Python or .NET.
+On **Windows x64**, download the executable from the [v0.4.2 release page](https://github.com/Wujilun06/pc-cleanup-tool/releases/tag/v0.4.2) and double-click it. The app unpacks and caches its runtime components on first launch. You do not need to install Python or .NET.
 
 To download with PowerShell, open it in the folder where you want to save the executable and run the following commands.
 
 ```powershell
-$url = 'https://github.com/Wujilun06/pc-cleanup-tool/releases/download/v0.4.1/PC-Cleaner-v0.4.1-win-x64.exe'
-Invoke-WebRequest -Uri $url -OutFile '.\PC-Cleaner-v0.4.1-win-x64.exe'
+$url = 'https://github.com/Wujilun06/pc-cleanup-tool/releases/download/v0.4.2/PC-Cleaner-v0.4.2-win-x64.exe'
+Invoke-WebRequest -Uri $url -OutFile '.\PC-Cleaner-v0.4.2-win-x64.exe'
 ```
 
 ### Dependencies
@@ -71,7 +71,7 @@ Only the Dism++ space recovery task requires a separate copy of Dism++. All othe
 By default, PC Cleaner requests administrator privileges at startup. You can decline and continue with limited access to some system tasks. To skip the prompt, run this command from the download folder.
 
 ```powershell
-.\PC-Cleaner-v0.4.1-win-x64.exe --no-elevate
+.\PC-Cleaner-v0.4.2-win-x64.exe --no-elevate
 ```
 
 Use `--self-test` to run a read-only check. Exit code 0 means the check passed.
@@ -124,9 +124,9 @@ Ask questions or report bugs in [GitHub Issues](https://github.com/Wujilun06/pc-
 
 **WPF 0.4.2 and later** displays the [third-party component terms](./THIRD-PARTY-TERMS.md) before requesting elevation or starting the cleanup engine. Choose **同意并继续** to accept or **不同意并退出** to exit. A digest of the accepted terms is stored locally for the current Windows user. Acceptance does not approve any cleanup. Distributors must check their own redistribution rights and pass on the applicable protections.
 
-[Download the optional license bundle](https://github.com/Wujilun06/pc-cleanup-tool/releases/download/v0.4.1/PC-Cleaner-licenses.zip)
+[Download the optional license bundle](https://github.com/Wujilun06/pc-cleanup-tool/releases/download/v0.4.2/PC-Cleaner-v0.4.2-licenses.zip)
 
-Third-party components retain their own licenses. See [Third-party notices](./THIRD-PARTY-NOTICES.md) and the [original texts](./licenses/). In WPF builds starting with 0.4.1, open **设置 → 关于与许可** (Settings → About and licenses) to read them offline or select **导出全部** to save a text file.
+Third-party components retain their own licenses. See [Third-party notices](./THIRD-PARTY-NOTICES.md) and the [original texts](./licenses/). Open **设置 → 关于与许可** (Settings → About and licenses) to read them offline or select **导出全部** to save a text file.
 
 PC Cleaner is available under the [MIT License](./LICENSE). You may use, modify and distribute the software, including commercially. Keep the copyright and permission notices in all copies or substantial portions of the software.
 
